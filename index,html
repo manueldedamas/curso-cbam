@@ -1,0 +1,1400 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Curso CBAM · Mecanismo de Ajuste en Frontera por Carbono</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green-deep: #0d3b2e;
+    --green-mid: #1a5c42;
+    --green-bright: #2d8a60;
+    --green-light: #4db87a;
+    --accent: #c8f135;
+    --accent-warm: #f5d76e;
+    --cream: #f7f3ec;
+    --white: #ffffff;
+    --text-dark: #0d1a14;
+    --text-mid: #2e4a3a;
+    --text-muted: #6b8c78;
+    --border: rgba(45, 138, 96, 0.2);
+    --shadow: 0 20px 60px rgba(13, 59, 46, 0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--text-dark);
+    line-height: 1.65;
+    overflow-x: hidden;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0;
+    width: 100%;
+    z-index: 100;
+    background: rgba(13, 59, 46, 0.97);
+    backdrop-filter: blur(12px);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    border-bottom: 1px solid rgba(200, 241, 53, 0.15);
+  }
+
+  .nav-logo {
+    font-family: 'DM Mono', monospace;
+    color: var(--accent);
+    font-size: 1rem;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-decoration: none;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 2rem;
+    list-style: none;
+  }
+
+  .nav-links a {
+    color: rgba(255,255,255,0.7);
+    text-decoration: none;
+    font-size: 0.875rem;
+    font-weight: 500;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--accent); }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    background: var(--green-deep);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 60% at 80% 50%, rgba(45,138,96,0.25) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 80% at 10% 80%, rgba(200,241,53,0.06) 0%, transparent 60%);
+  }
+
+  .hero-left {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 9rem 4rem 4rem 6rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: rgba(200,241,53,0.12);
+    border: 1px solid rgba(200,241,53,0.3);
+    border-radius: 100px;
+    padding: 0.4rem 1rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--accent);
+    letter-spacing: 0.08em;
+    margin-bottom: 2rem;
+    width: fit-content;
+  }
+
+  .hero-badge::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    background: var(--accent);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(1.3); }
+  }
+
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(3rem, 5vw, 5.5rem);
+    font-weight: 900;
+    color: var(--white);
+    line-height: 1.05;
+    margin-bottom: 1.5rem;
+  }
+
+  .hero h1 em {
+    font-style: normal;
+    color: var(--accent);
+  }
+
+  .hero-sub {
+    font-size: 1.1rem;
+    color: rgba(255,255,255,0.65);
+    max-width: 480px;
+    margin-bottom: 3rem;
+    font-weight: 300;
+  }
+
+  .hero-cta {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: var(--green-deep);
+    padding: 0.9rem 2rem;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 0.95rem;
+    text-decoration: none;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 4px 20px rgba(200,241,53,0.3);
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(200,241,53,0.4); }
+
+  .btn-secondary {
+    border: 1.5px solid rgba(255,255,255,0.3);
+    color: rgba(255,255,255,0.85);
+    padding: 0.9rem 2rem;
+    border-radius: 8px;
+    font-weight: 500;
+    font-size: 0.95rem;
+    text-decoration: none;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+
+  .hero-right {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 9rem 4rem 4rem 2rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  .hero-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    width: 100%;
+    max-width: 460px;
+  }
+
+  .stat-card {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 16px;
+    padding: 1.75rem;
+    backdrop-filter: blur(8px);
+    transition: background 0.3s, border-color 0.3s;
+  }
+  .stat-card:hover { background: rgba(255,255,255,0.1); border-color: rgba(200,241,53,0.3); }
+
+  .stat-card.wide { grid-column: 1 / -1; }
+
+  .stat-number {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.5rem;
+    font-weight: 900;
+    color: var(--accent);
+    line-height: 1;
+    margin-bottom: 0.4rem;
+  }
+
+  .stat-label {
+    font-size: 0.8rem;
+    color: rgba(255,255,255,0.55);
+    font-weight: 400;
+    line-height: 1.4;
+  }
+
+  /* ── SECTIONS GENERIC ── */
+  section { padding: 6rem 0; }
+
+  .container {
+    max-width: 1160px;
+    margin: 0 auto;
+    padding: 0 2rem;
+  }
+
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    color: var(--green-bright);
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 700;
+    color: var(--text-dark);
+    line-height: 1.2;
+    margin-bottom: 1.25rem;
+  }
+
+  .section-intro {
+    font-size: 1.05rem;
+    color: var(--text-muted);
+    max-width: 620px;
+    line-height: 1.7;
+  }
+
+  /* ── QUÉ ES CBAM ── */
+  .what-cbam {
+    background: var(--white);
+  }
+
+  .what-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5rem;
+    align-items: center;
+    margin-top: 4rem;
+  }
+
+  .what-text p {
+    color: var(--text-mid);
+    font-size: 1rem;
+    line-height: 1.75;
+    margin-bottom: 1.25rem;
+  }
+
+  .highlight-box {
+    background: linear-gradient(135deg, var(--green-deep), var(--green-mid));
+    border-radius: 16px;
+    padding: 2rem;
+    color: white;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .highlight-box::after {
+    content: 'CBAM';
+    position: absolute;
+    right: -0.5rem;
+    bottom: -1rem;
+    font-family: 'Playfair Display', serif;
+    font-size: 6rem;
+    font-weight: 900;
+    color: rgba(255,255,255,0.05);
+    line-height: 1;
+    pointer-events: none;
+  }
+
+  .highlight-box h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    margin-bottom: 1rem;
+    color: var(--accent);
+  }
+
+  .highlight-box p { font-size: 0.95rem; color: rgba(255,255,255,0.82); line-height: 1.65; }
+
+  .sectors-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin-top: 1.5rem;
+  }
+
+  .sector-chip {
+    background: rgba(200,241,53,0.1);
+    border: 1px solid rgba(200,241,53,0.3);
+    border-radius: 8px;
+    padding: 0.6rem 0.8rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--accent);
+    text-align: center;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  /* ── TIMELINE ── */
+  .timeline-section { background: var(--cream); }
+
+  .timeline {
+    position: relative;
+    margin-top: 4rem;
+  }
+
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: linear-gradient(to bottom, var(--green-bright), var(--accent));
+    transform: translateX(-50%);
+  }
+
+  .timeline-item {
+    display: grid;
+    grid-template-columns: 1fr 60px 1fr;
+    gap: 0;
+    margin-bottom: 3rem;
+    position: relative;
+  }
+
+  .timeline-item:nth-child(odd) .tl-content { grid-column: 1; text-align: right; padding-right: 3rem; }
+  .timeline-item:nth-child(odd) .tl-empty { grid-column: 3; }
+  .timeline-item:nth-child(even) .tl-content { grid-column: 3; padding-left: 3rem; }
+  .timeline-item:nth-child(even) .tl-empty { grid-column: 1; }
+
+  .tl-dot {
+    grid-column: 2;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding-top: 0.25rem;
+    position: relative;
+    z-index: 2;
+  }
+
+  .tl-dot-inner {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 3px solid var(--cream);
+    box-shadow: 0 0 0 3px var(--green-bright);
+    flex-shrink: 0;
+  }
+
+  .tl-content {
+    padding-top: 0;
+  }
+
+  .tl-year {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--green-bright);
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    margin-bottom: 0.4rem;
+  }
+
+  .tl-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--text-dark);
+    margin-bottom: 0.5rem;
+  }
+
+  .tl-desc {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    line-height: 1.6;
+  }
+
+  /* ── MÓDULOS ── */
+  .modules-section { background: var(--green-deep); }
+  .modules-section .section-label { color: var(--accent); }
+  .modules-section .section-title { color: var(--white); }
+  .modules-section .section-intro { color: rgba(255,255,255,0.6); }
+
+  .modules-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+    margin-top: 3.5rem;
+  }
+
+  .module-card {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 16px;
+    padding: 2rem;
+    transition: background 0.3s, border-color 0.3s, transform 0.3s;
+    cursor: default;
+  }
+
+  .module-card:hover {
+    background: rgba(255,255,255,0.09);
+    border-color: rgba(200,241,53,0.3);
+    transform: translateY(-4px);
+  }
+
+  .module-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--accent);
+    letter-spacing: 0.1em;
+    margin-bottom: 1rem;
+  }
+
+  .module-icon {
+    font-size: 2rem;
+    margin-bottom: 1rem;
+    display: block;
+  }
+
+  .module-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--white);
+    margin-bottom: 0.75rem;
+    line-height: 1.3;
+  }
+
+  .module-desc {
+    font-size: 0.875rem;
+    color: rgba(255,255,255,0.55);
+    line-height: 1.65;
+    margin-bottom: 1.25rem;
+  }
+
+  .module-topics {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .module-topics li {
+    font-size: 0.8rem;
+    color: rgba(255,255,255,0.45);
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+
+  .module-topics li::before {
+    content: '→';
+    color: var(--accent);
+    font-size: 0.75rem;
+    flex-shrink: 0;
+    margin-top: 0.05rem;
+  }
+
+  /* ── OPERATIVA ── */
+  .operativa-section { background: var(--white); }
+
+  .operativa-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    margin-top: 4rem;
+    align-items: start;
+  }
+
+  .step-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .step-item {
+    display: flex;
+    gap: 1.25rem;
+    align-items: flex-start;
+  }
+
+  .step-number {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: var(--green-deep);
+    color: var(--accent);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.8rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .step-content h4 {
+    font-weight: 600;
+    font-size: 1rem;
+    color: var(--text-dark);
+    margin-bottom: 0.3rem;
+  }
+
+  .step-content p {
+    font-size: 0.875rem;
+    color: var(--text-muted);
+    line-height: 1.6;
+  }
+
+  .info-panel {
+    background: var(--cream);
+    border-radius: 20px;
+    padding: 2.5rem;
+    border: 1px solid var(--border);
+  }
+
+  .info-panel h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--text-dark);
+    margin-bottom: 1.5rem;
+  }
+
+  .info-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 0.85rem 0;
+    border-bottom: 1px solid var(--border);
+    gap: 1rem;
+  }
+
+  .info-row:last-child { border-bottom: none; }
+
+  .info-key {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    font-weight: 500;
+    flex: 1;
+  }
+
+  .info-val {
+    font-size: 0.85rem;
+    color: var(--text-dark);
+    font-weight: 600;
+    text-align: right;
+    flex: 1.2;
+  }
+
+  .tag {
+    display: inline-block;
+    background: rgba(45,138,96,0.1);
+    color: var(--green-bright);
+    border-radius: 100px;
+    padding: 0.2rem 0.7rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  /* ── PRECIOS / CERTIFICADOS ── */
+  .prices-section { background: var(--cream); }
+
+  .prices-cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+    margin-top: 3.5rem;
+  }
+
+  .price-card {
+    background: var(--white);
+    border-radius: 16px;
+    padding: 2rem;
+    border: 1px solid var(--border);
+    transition: box-shadow 0.3s, transform 0.3s;
+  }
+  .price-card:hover { box-shadow: var(--shadow); transform: translateY(-3px); }
+
+  .price-card.featured {
+    background: var(--green-deep);
+    border-color: transparent;
+  }
+
+  .price-card.featured .pc-title,
+  .price-card.featured .pc-value,
+  .price-card.featured .pc-note { color: white; }
+  .price-card.featured .pc-label { color: rgba(255,255,255,0.6); }
+  .price-card.featured .pc-badge { background: rgba(200,241,53,0.15); color: var(--accent); }
+
+  .pc-badge {
+    display: inline-block;
+    background: rgba(45,138,96,0.1);
+    color: var(--green-bright);
+    border-radius: 6px;
+    padding: 0.25rem 0.6rem;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 1.25rem;
+  }
+
+  .pc-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--text-dark);
+    margin-bottom: 1rem;
+  }
+
+  .pc-value {
+    font-family: 'DM Mono', monospace;
+    font-size: 2rem;
+    font-weight: 500;
+    color: var(--green-bright);
+    margin-bottom: 0.25rem;
+  }
+
+  .pc-label { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 1rem; }
+  .pc-note { font-size: 0.82rem; color: var(--text-muted); line-height: 1.55; }
+
+  /* ── FAQ ── */
+  .faq-section { background: var(--white); }
+
+  .faq-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin-top: 3.5rem;
+  }
+
+  .faq-item {
+    background: var(--cream);
+    border-radius: 14px;
+    padding: 1.75rem;
+    border: 1px solid var(--border);
+    transition: border-color 0.2s;
+    cursor: pointer;
+  }
+
+  .faq-item:hover { border-color: var(--green-bright); }
+
+  .faq-q {
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: var(--text-dark);
+    margin-bottom: 0.75rem;
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-start;
+  }
+
+  .faq-q::before {
+    content: 'P';
+    background: var(--green-deep);
+    color: var(--accent);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    font-weight: 700;
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 0.05rem;
+  }
+
+  .faq-a {
+    font-size: 0.875rem;
+    color: var(--text-muted);
+    line-height: 1.65;
+    padding-left: 2rem;
+  }
+
+  /* ── RECURSOS ── */
+  .recursos-section { background: var(--green-deep); }
+  .recursos-section .section-label { color: var(--accent); }
+  .recursos-section .section-title { color: white; }
+  .recursos-section .section-intro { color: rgba(255,255,255,0.6); }
+
+  .recursos-list {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.25rem;
+    margin-top: 3rem;
+  }
+
+  .recurso-item {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px;
+    padding: 1.5rem;
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+    text-decoration: none;
+    transition: background 0.2s, border-color 0.2s;
+  }
+
+  .recurso-item:hover {
+    background: rgba(255,255,255,0.1);
+    border-color: rgba(200,241,53,0.3);
+  }
+
+  .recurso-icon {
+    font-size: 1.5rem;
+    flex-shrink: 0;
+  }
+
+  .recurso-title {
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: white;
+    margin-bottom: 0.3rem;
+  }
+
+  .recurso-desc { font-size: 0.8rem; color: rgba(255,255,255,0.5); line-height: 1.5; }
+
+  /* ── CTA FINAL ── */
+  .cta-section {
+    background: var(--cream);
+    text-align: center;
+  }
+
+  .cta-box {
+    background: linear-gradient(135deg, var(--green-deep) 0%, var(--green-mid) 100%);
+    border-radius: 24px;
+    padding: 5rem 3rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .cta-box::before {
+    content: '';
+    position: absolute;
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(circle, rgba(200,241,53,0.08) 0%, transparent 70%);
+    top: -200px;
+    right: -200px;
+  }
+
+  .cta-box h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.8rem, 3.5vw, 3rem);
+    font-weight: 900;
+    color: white;
+    margin-bottom: 1rem;
+    position: relative;
+  }
+
+  .cta-box p {
+    color: rgba(255,255,255,0.65);
+    font-size: 1.05rem;
+    margin-bottom: 2.5rem;
+    position: relative;
+  }
+
+  .cta-buttons {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+    position: relative;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--text-dark);
+    color: rgba(255,255,255,0.5);
+    padding: 3rem 2rem;
+    text-align: center;
+    font-size: 0.85rem;
+    line-height: 1.8;
+  }
+
+  footer a { color: var(--accent); text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+
+  /* ── UTILITY ── */
+  .divider {
+    width: 60px;
+    height: 3px;
+    background: var(--accent);
+    border-radius: 2px;
+    margin: 1.5rem 0;
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 900px) {
+    .hero { grid-template-columns: 1fr; }
+    .hero-left { padding: 8rem 2rem 2rem; }
+    .hero-right { display: none; }
+    .what-grid, .operativa-grid { grid-template-columns: 1fr; gap: 2rem; }
+    .modules-grid, .prices-cards { grid-template-columns: 1fr; }
+    .faq-grid, .recursos-list { grid-template-columns: 1fr; }
+    .sectors-grid { grid-template-columns: repeat(2, 1fr); }
+    .timeline::before { left: 24px; }
+    .timeline-item { grid-template-columns: 48px 1fr; }
+    .timeline-item:nth-child(odd) .tl-content,
+    .timeline-item:nth-child(even) .tl-content { grid-column: 2; text-align: left; padding: 0 0 0 1rem; }
+    .timeline-item:nth-child(odd) .tl-empty,
+    .timeline-item:nth-child(even) .tl-empty { display: none; }
+    .tl-dot { grid-column: 1; justify-content: center; }
+    nav { padding: 0 1.5rem; }
+    .nav-links { display: none; }
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .hero-badge, .hero h1, .hero-sub, .hero-cta {
+    animation: fadeUp 0.7s ease both;
+  }
+  .hero h1 { animation-delay: 0.1s; }
+  .hero-sub { animation-delay: 0.2s; }
+  .hero-cta { animation-delay: 0.3s; }
+  .hero-right { animation: fadeUp 0.9s 0.4s ease both; }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#inicio" class="nav-logo">CBAM · Curso Oficial</a>
+  <ul class="nav-links">
+    <li><a href="#que-es">Qué es</a></li>
+    <li><a href="#timeline">Calendario</a></li>
+    <li><a href="#modulos">Módulos</a></li>
+    <li><a href="#operativa">Operativa</a></li>
+    <li><a href="#faq">FAQ</a></li>
+    <li><a href="#contacto">Contacto</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="inicio">
+  <div class="hero-left">
+    <span class="hero-badge">EN VIGOR DESDE 1 ENERO 2026</span>
+    <h1>Domina el<br><em>CBAM</em><br>de la UE</h1>
+    <p class="hero-sub">El Mecanismo de Ajuste en Frontera por Carbono ya es una realidad. Aprende todo lo que necesitas para cumplir, gestionar y sacar ventaja competitiva.</p>
+    <div class="hero-cta">
+      <a href="#modulos" class="btn-primary">Ver el programa</a>
+      <a href="#que-es" class="btn-secondary">¿Qué es el CBAM?</a>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="hero-stats">
+      <div class="stat-card">
+        <div class="stat-number">6</div>
+        <div class="stat-label">Sectores industriales afectados inicialmente</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number">50t</div>
+        <div class="stat-label">Umbral mínimo de masa para declarantes autorizados</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number">+50%</div>
+        <div class="stat-label">Emisiones ETS cubiertas cuando el CBAM esté en pleno vigor</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number">2026</div>
+        <div class="stat-label">Inicio del régimen definitivo con compra de certificados</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- QUÉ ES -->
+<section class="what-cbam" id="que-es">
+  <div class="container">
+    <div class="section-label">Módulo Cero · Fundamentos</div>
+    <h2 class="section-title">¿Qué es el CBAM y por qué importa?</h2>
+    <div class="what-grid">
+      <div class="what-text">
+        <p>El <strong>Mecanismo de Ajuste en Frontera por Carbono</strong> (CBAM, por sus siglas en inglés) es el instrumento de política ambiental de la Unión Europea para poner un precio justo al carbono emitido durante la producción de mercancías intensivas en emisiones que entran en el mercado europeo.</p>
+        <p>Su objetivo es doble: evitar la <strong>fuga de carbono</strong> —que empresas europeas trasladen su producción a países con menos exigencias climáticas— y fomentar la producción más limpia en terceros países que exportan a la UE.</p>
+        <p>En la práctica, el CBAM exige que los importadores europeos compren <strong>certificados CBAM</strong> cuyo precio refleja el del carbono que se habría pagado bajo el sistema ETS europeo si los bienes se hubieran producido en la UE.</p>
+        <div class="divider"></div>
+        <p><strong>Sectores afectados en la fase inicial:</strong></p>
+        <div class="sectors-grid">
+          <div class="sector-chip">🏗️ Cemento</div>
+          <div class="sector-chip">⚙️ Hierro y Acero</div>
+          <div class="sector-chip">🔩 Aluminio</div>
+          <div class="sector-chip">🌱 Fertilizantes</div>
+          <div class="sector-chip">⚡ Electricidad</div>
+          <div class="sector-chip">💧 Hidrógeno</div>
+        </div>
+      </div>
+      <div>
+        <div class="highlight-box">
+          <h3>La lógica del mecanismo</h3>
+          <p>Si una empresa europea paga una tasa de carbono por lo que produce, sus competidores extranjeros deben pagar lo mismo cuando importan sus productos a Europa. Así se garantiza la igualdad de condiciones y no se penaliza a quien produce de forma más sostenible.</p>
+          <br>
+          <p>El CBAM es compatible con las normas de la OMC y se diseña de forma paralela a la reducción progresiva de los derechos de emisión gratuitos del ETS.</p>
+        </div>
+        <br>
+        <div class="info-panel" style="background: var(--green-deep); border: none;">
+          <h3 style="color: white;">Fuga de carbono: el problema que resuelve</h3>
+          <div class="info-row" style="border-color: rgba(255,255,255,0.1);">
+            <span class="info-key" style="color: rgba(255,255,255,0.6);">Sin CBAM</span>
+            <span class="info-val" style="color: rgba(255,255,255,0.85);">Producción se traslada a países sin regulación climática</span>
+          </div>
+          <div class="info-row" style="border-color: rgba(255,255,255,0.1);">
+            <span class="info-key" style="color: rgba(255,255,255,0.6);">Con CBAM</span>
+            <span class="info-val" style="color: var(--accent);">Las emisiones importadas pagan el mismo precio que las domésticas</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TIMELINE -->
+<section class="timeline-section" id="timeline">
+  <div class="container">
+    <div class="section-label">Calendario Regulatorio</div>
+    <h2 class="section-title">De la Fase Transitoria al Régimen Definitivo</h2>
+    <p class="section-intro">El CBAM se introdujo de forma gradual para dar tiempo a empresas e instituciones a adaptarse. Conocer cada hito es clave para cumplir en tiempo y forma.</p>
+    <div class="timeline">
+
+      <div class="timeline-item">
+        <div class="tl-content">
+          <div class="tl-year">MAYO 2023</div>
+          <div class="tl-title">Publicación del Reglamento CBAM</div>
+          <div class="tl-desc">El Reglamento (UE) 2023/956 se publica en el Diario Oficial de la UE, estableciendo el marco legal definitivo del mecanismo.</div>
+        </div>
+        <div class="tl-dot"><div class="tl-dot-inner"></div></div>
+        <div class="tl-empty"></div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="tl-empty"></div>
+        <div class="tl-dot"><div class="tl-dot-inner"></div></div>
+        <div class="tl-content">
+          <div class="tl-year">1 OCT 2023 – 31 DIC 2025</div>
+          <div class="tl-title">Fase Transitoria</div>
+          <div class="tl-desc">Solo obligación de <strong>reportar emisiones</strong> embebidas en las importaciones. Sin compra de certificados. Período de aprendizaje para importadores, productores y autoridades.</div>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="tl-content">
+          <div class="tl-year">31 ENE 2024</div>
+          <div class="tl-title">Primer período de declaración</div>
+          <div class="tl-desc">Fin del primer trimestre de reporte obligatorio. Los importadores deben haber presentado su primer informe de emisiones a través del Registro CBAM.</div>
+        </div>
+        <div class="tl-dot"><div class="tl-dot-inner"></div></div>
+        <div class="tl-empty"></div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="tl-empty"></div>
+        <div class="tl-dot"><div class="tl-dot-inner"></div></div>
+        <div class="tl-content">
+          <div class="tl-year">1 ENE 2026 ✅</div>
+          <div class="tl-title">Régimen Definitivo en vigor</div>
+          <div class="tl-desc">El CBAM entra en plena aplicación. Los importadores que superen el umbral de 50 toneladas deben estar autorizados como <strong>declarantes CBAM</strong> y comprar certificados.</div>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="tl-content">
+          <div class="tl-year">7 ABR 2026</div>
+          <div class="tl-title">Primer precio de certificado CBAM</div>
+          <div class="tl-desc">La Comisión Europea publicará el primer precio trimestral de los certificados CBAM, calculado como media de las subastas del ETS.</div>
+        </div>
+        <div class="tl-dot"><div class="tl-dot-inner"></div></div>
+        <div class="tl-empty"></div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="tl-empty"></div>
+        <div class="tl-dot"><div class="tl-dot-inner"></div></div>
+        <div class="tl-content">
+          <div class="tl-year">DESDE 2027</div>
+          <div class="tl-title">Precio semanal y ampliación de scope</div>
+          <div class="tl-desc">El precio de los certificados pasará a calcularse semanalmente. Se prevé la ampliación progresiva del CBAM a más sectores y la reducción acelerada de derechos ETS gratuitos.</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- MÓDULOS DEL CURSO -->
+<section class="modules-section" id="modulos">
+  <div class="container">
+    <div class="section-label">Programa del Curso</div>
+    <h2 class="section-title">Seis módulos. De cero a experto.</h2>
+    <p class="section-intro">Una formación estructurada, práctica y actualizada que cubre todos los aspectos del CBAM: desde los fundamentos regulatorios hasta la operativa diaria y la estrategia empresarial.</p>
+
+    <div class="modules-grid">
+
+      <div class="module-card">
+        <div class="module-num">MÓDULO 01</div>
+        <span class="module-icon">🌍</span>
+        <div class="module-title">Contexto y fundamentos del CBAM</div>
+        <div class="module-desc">Por qué nació el CBAM, cómo se integra en el Green Deal europeo y cuál es su relación con el ETS.</div>
+        <ul class="module-topics">
+          <li>El problema de la fuga de carbono</li>
+          <li>El sistema ETS y su evolución</li>
+          <li>Marco jurídico: Reglamento (UE) 2023/956</li>
+          <li>Compatibilidad con la OMC</li>
+          <li>Apoyo a países en desarrollo</li>
+        </ul>
+      </div>
+
+      <div class="module-card">
+        <div class="module-num">MÓDULO 02</div>
+        <span class="module-icon">📦</span>
+        <div class="module-title">Ámbito de aplicación y sectores cubiertos</div>
+        <div class="module-desc">Qué mercancías están sujetas al CBAM, cómo identificarlas y quién está obligado a cumplir.</div>
+        <ul class="module-topics">
+          <li>Los 6 sectores iniciales en detalle</li>
+          <li>Códigos aduaneros afectados (NC/SA)</li>
+          <li>Umbral de 50 toneladas: cómo se calcula</li>
+          <li>Precursores incluidos en el scope</li>
+          <li>Ampliación futura del mecanismo</li>
+        </ul>
+      </div>
+
+      <div class="module-card">
+        <div class="module-num">MÓDULO 03</div>
+        <span class="module-icon">🧮</span>
+        <div class="module-title">Cálculo de emisiones embebidas</div>
+        <div class="module-desc">El corazón técnico del CBAM: cómo se calculan las emisiones directas e indirectas de los productos importados.</div>
+        <ul class="module-topics">
+          <li>Emisiones directas vs. indirectas</li>
+          <li>Metodología EU estándar</li>
+          <li>Valores por defecto y benchmarks</li>
+          <li>Metodologías equivalentes admitidas</li>
+          <li>Herramienta de autoevaluación UE</li>
+        </ul>
+      </div>
+
+      <div class="module-card">
+        <div class="module-num">MÓDULO 04</div>
+        <span class="module-icon">📋</span>
+        <div class="module-title">Autorización y Registro CBAM</div>
+        <div class="module-desc">Cómo convertirse en declarante autorizado CBAM y cómo usar el Registro europeo y el Módulo de Gestión de Autorizaciones (AMM).</div>
+        <ul class="module-topics">
+          <li>Quién debe solicitar autorización</li>
+          <li>Proceso de solicitud paso a paso</li>
+          <li>El Registro CBAM de la UE</li>
+          <li>Módulo AMM: funcionamiento práctico</li>
+          <li>Autoridades Nacionales Competentes (NCA)</li>
+        </ul>
+      </div>
+
+      <div class="module-card">
+        <div class="module-num">MÓDULO 05</div>
+        <span class="module-icon">🏷️</span>
+        <div class="module-title">Certificados CBAM: compra y gestión</div>
+        <div class="module-desc">Cómo funcionan los certificados, cómo se fija su precio y cuándo y cómo deben entregarse.</div>
+        <ul class="module-topics">
+          <li>Precio del certificado y relación con el ETS</li>
+          <li>Precio trimestral 2026 / semanal 2027</li>
+          <li>Compra a las autoridades nacionales</li>
+          <li>Entrega anual de certificados</li>
+          <li>Deducción por carbono ya pagado en origen</li>
+        </ul>
+      </div>
+
+      <div class="module-card">
+        <div class="module-num">MÓDULO 06</div>
+        <span class="module-icon">🎯</span>
+        <div class="module-title">Estrategia, cumplimiento y oportunidades</div>
+        <div class="module-desc">Cómo adaptar tu empresa o la de tus clientes al CBAM, gestionar riesgos y convertir el cumplimiento en ventaja competitiva.</div>
+        <ul class="module-topics">
+          <li>Diagnóstico de exposición al CBAM</li>
+          <li>Negociación con proveedores terceros</li>
+          <li>Verificación y acreditación de emisiones</li>
+          <li>Sanciones e incumplimientos</li>
+          <li>El CBAM como herramienta de reputación ESG</li>
+        </ul>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- OPERATIVA PRÁCTICA -->
+<section class="operativa-section" id="operativa">
+  <div class="container">
+    <div class="section-label">Módulo 4 · Operativa</div>
+    <h2 class="section-title">¿Cómo funciona en la práctica?</h2>
+    <p class="section-intro">El régimen definitivo exige actuar en varios frentes. Aquí tienes el flujo operativo completo para cumplir con el CBAM desde el 1 de enero de 2026.</p>
+
+    <div class="operativa-grid">
+      <div class="step-list">
+
+        <div class="step-item">
+          <div class="step-number">01</div>
+          <div class="step-content">
+            <h4>Identificar si estás obligado</h4>
+            <p>Comprueba si importas mercancías de los sectores cubiertos y si superas el umbral de 50 toneladas anuales (masa total, no valor). Si tienes un representante aduanero indirecto, él también puede estar sujeto.</p>
+          </div>
+        </div>
+
+        <div class="step-item">
+          <div class="step-number">02</div>
+          <div class="step-content">
+            <h4>Solicitar autorización como declarante CBAM</h4>
+            <p>Debes solicitar el estatus de <em>declarante CBAM autorizado</em> a través del Módulo de Gestión de Autorizaciones (AMM) del Registro CBAM. La solicitud se tramita ante la Autoridad Nacional Competente del país donde estás establecido (en España, a través del MITECO/OECC).</p>
+          </div>
+        </div>
+
+        <div class="step-item">
+          <div class="step-number">03</div>
+          <div class="step-content">
+            <h4>Obtener datos de emisiones de tus proveedores</h4>
+            <p>Necesitas las emisiones embebidas reales de los productos que importas. Tus proveedores extranjeros deben facilitarte esta información. Si no pueden, usarás los valores por defecto o benchmarks publicados por la Comisión.</p>
+          </div>
+        </div>
+
+        <div class="step-item">
+          <div class="step-number">04</div>
+          <div class="step-content">
+            <h4>Comprar certificados CBAM</h4>
+            <p>Adquieres los certificados necesarios a tu autoridad nacional. El precio se fija trimestralmente en 2026 (semanalmente desde 2027) en base a la media del precio de subasta de los derechos ETS.</p>
+          </div>
+        </div>
+
+        <div class="step-item">
+          <div class="step-number">05</div>
+          <div class="step-content">
+            <h4>Presentar la declaración CBAM anual</h4>
+            <p>Cada año (antes del 31 de mayo) declaras las emisiones embebidas en tus importaciones del año anterior y entregas el número correspondiente de certificados CBAM. Si ya pagaste un precio de carbono en el país de origen, puedes deducirlo.</p>
+          </div>
+        </div>
+
+      </div>
+
+      <div>
+        <div class="info-panel">
+          <h3>Información clave del régimen definitivo</h3>
+          <div class="info-row">
+            <span class="info-key">Inicio régimen definitivo</span>
+            <span class="info-val"><span class="tag">1 enero 2026</span></span>
+          </div>
+          <div class="info-row">
+            <span class="info-key">Umbral de aplicación</span>
+            <span class="info-val">50 toneladas / año (masa)</span>
+          </div>
+          <div class="info-row">
+            <span class="info-key">Precio del certificado</span>
+            <span class="info-val">Media subastas ETS (€/t CO₂)</span>
+          </div>
+          <div class="info-row">
+            <span class="info-key">Frecuencia del precio</span>
+            <span class="info-val">Trimestral (2026) → Semanal (2027+)</span>
+          </div>
+          <div class="info-row">
+            <span class="info-key">Plazo declaración anual</span>
+            <span class="info-val">31 de mayo de cada año</span>
+          </div>
+          <div class="info-row">
+            <span class="info-key">Autoridad competente (ES)</span>
+            <span class="info-val">MITECO / OECC</span>
+          </div>
+          <div class="info-row">
+            <span class="info-key">Deducción por carbono pagado</span>
+            <span class="info-val"><span class="tag">Sí, si se acredita</span></span>
+          </div>
+          <div class="info-row">
+            <span class="info-key">Verificación de emisiones</span>
+            <span class="info-val">Por verificadores acreditados</span>
+          </div>
+        </div>
+
+        <br>
+
+        <div class="highlight-box">
+          <h3>Simplificaciones aprobadas (Oct 2025)</h3>
+          <p>El Reglamento de simplificación publicado en el Diario Oficial en octubre de 2025 introduce medidas para reducir la carga administrativa, especialmente para pymes y pequeños importadores. El umbral de 50 toneladas está diseñado para excluir a la gran mayoría de importaciones de volumen reducido.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRECIOS / CERTIFICADOS -->
+<section class="prices-section" id="certificados">
+  <div class="container">
+    <div class="section-label">Módulo 5 · Certificados</div>
+    <h2 class="section-title">El precio del carbono en la frontera</h2>
+    <p class="section-intro">Los certificados CBAM son el instrumento financiero central del mecanismo. Su precio está vinculado al mercado de carbono europeo (ETS) y puede fluctuar de forma significativa.</p>
+
+    <div class="prices-cards">
+
+      <div class="price-card">
+        <div class="pc-badge">ETS vinculado</div>
+        <div class="pc-title">Precio del certificado CBAM</div>
+        <div class="pc-value">≈ ETS</div>
+        <div class="pc-label">€ por tonelada de CO₂ equivalente</div>
+        <div class="pc-note">El precio se calcula como la media del precio de subasta de los derechos EU ETS. En 2026 se publica trimestralmente; desde 2027 será semanal. El primer precio se publicará el 7 de abril de 2026.</div>
+      </div>
+
+      <div class="price-card featured">
+        <div class="pc-badge">Clave operativa</div>
+        <div class="pc-title">Cómo se calcula lo que debes pagar</div>
+        <div class="pc-value">E × P</div>
+        <div class="pc-label">Emisiones (t CO₂) × Precio certificado (€/t)</div>
+        <div class="pc-note">Multiplicar las emisiones embebidas declaradas (en toneladas de CO₂eq) por el precio del certificado CBAM vigente en el momento de la importación te dará el coste total del ajuste que debes abonar.</div>
+      </div>
+
+      <div class="price-card">
+        <div class="pc-badge">Deducción posible</div>
+        <div class="pc-title">Carbono ya pagado en origen</div>
+        <div class="pc-value">− CC</div>
+        <div class="pc-label">Carbon Cost deducible si se acredita</div>
+        <div class="pc-note">Si el productor extranjero ya ha pagado un precio por las emisiones en su país (ej. por un ETS o un impuesto al carbono local), ese importe puede deducirse del número de certificados CBAM a entregar. Se requiere acreditación documental.</div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="faq-section" id="faq">
+  <div class="container">
+    <div class="section-label">Preguntas Frecuentes</div>
+    <h2 class="section-title">Lo que más preguntan las empresas</h2>
+
+    <div class="faq-grid">
+
+      <div class="faq-item">
+        <div class="faq-q">¿Quién está obligado a cumplir con el CBAM?</div>
+        <div class="faq-a">Los importadores de la UE (o sus representantes aduaneros indirectos) que importen mercancías de los sectores cubiertos y superen el umbral de 50 toneladas anuales de masa total. No aplica a empresas de terceros países: la obligación recae sobre quien introduce la mercancía en el territorio europeo.</div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-q">¿El CBAM afecta a todos los países exportadores?</div>
+        <div class="faq-a">Aplica a todos los países terceros con algunas excepciones: los países que ya tienen un sistema ETS vinculado al europeo (como Suiza, Liechtenstein, Noruega, Islandia) están exentos o tienen trato especial. También se contemplan exenciones para importaciones de muy bajo valor o para países con precios de carbono equivalentes.</div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-q">¿Qué pasa si mi proveedor no me facilita los datos de emisiones?</div>
+        <div class="faq-a">En ese caso debes utilizar los <strong>valores por defecto</strong> publicados por la Comisión Europea, que son valores conservadores (más altos) para incentivar la obtención de datos reales. La Comisión ha publicado estos valores como archivos Excel en febrero de 2026. No tener datos no te exime de declarar.</div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-q">¿Cuál es la sanción por incumplimiento?</div>
+        <div class="faq-a">El Reglamento establece sanciones por no entregar los certificados correspondientes. La multa de referencia es equivalente al precio de mercado de los certificados no entregados, multiplicado por un factor de penalización. Además, las autoridades pueden retirar la autorización de declarante CBAM.</div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-q">¿Las pymes tienen alguna exención o simplificación?</div>
+        <div class="faq-a">El umbral de 50 toneladas está diseñado para excluir a la mayoría de pequeños importadores. Las simplificaciones aprobadas en octubre de 2025 incluyen procedimientos más ligeros. Sin embargo, si superas el umbral, las obligaciones son las mismas independientemente del tamaño de la empresa.</div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-q">¿Puedo recuperar certificados CBAM si exporto fuera de la UE?</div>
+        <div class="faq-a">No directamente. El CBAM afecta a las importaciones, no a las exportaciones. Sin embargo, la Comisión anunció en julio de 2025 un plan para abordar el riesgo de fuga de carbono para los exportadores europeos en sectores CBAM, reconociendo que pueden perder competitividad en mercados internacionales al soportar el coste del carbono vía ETS sin el escudo del CBAM.</div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-q">¿Qué es el Módulo AMM y cómo se usa?</div>
+        <div class="faq-a">El <strong>Módulo de Gestión de Autorizaciones (AMM)</strong> es la plataforma digital del Registro CBAM de la UE para solicitar y gestionar la autorización de declarante CBAM. Desde el 1 de enero de 2026 es obligatorio tener un número de cuenta CBAM o número de referencia de solicitud para importar bienes CBAM.</div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-q">¿Cómo se verifica que las emisiones declaradas son correctas?</div>
+        <div class="faq-a">Las emisiones deben ser verificadas por verificadores acreditados (similares a los auditores del ETS). El sistema de verificación y acreditación fue uno de los temas centrales del webinar de la Comisión Europea en marzo de 2026. Los verificadores garantizan la fiabilidad de los datos declarados.</div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- RECURSOS -->
+<section class="recursos-section" id="recursos">
+  <div class="container">
+    <div class="section-label">Fuentes y Recursos</div>
+    <h2 class="section-title">Documentación oficial de referencia</h2>
+    <p class="section-intro">Todo el contenido de este curso se basa en fuentes primarias oficiales. Aquí tienes los enlaces más relevantes para profundizar.</p>
+
+    <div class="recursos-list">
+
+      <a href="https://taxation-customs.ec.europa.eu/carbon-border-adjustment-mechanism_en" target="_blank" class="recurso-item">
+        <span class="recurso-icon">🇪🇺</span>
+        <div>
+          <div class="recurso-title">Portal CBAM – Comisión Europea</div>
+          <div class="recurso-desc">Web oficial de DG TAXUD con legislación, guías, registro y noticias actualizadas sobre el CBAM.</div>
+        </div>
+      </a>
+
+      <a href="https://www.miteco.gob.es/es/cambio-climatico/temas/cbam.html" target="_blank" class="recurso-item">
+        <span class="recurso-icon">🇪🇸</span>
+        <div>
+          <div class="recurso-title">CBAM – MITECO (España)</div>
+          <div class="recurso-desc">Información del Ministerio para la Transición Ecológica. Recursos, jornadas técnicas y documentación en español.</div>
+        </div>
+      </a>
+
+      <a href="https://taxation-customs.ec.europa.eu/carbon-border-adjustment-mechanism/cbam-legislation-and-guidance_en" target="_blank" class="recurso-item">
+        <span class="recurso-icon">📜</span>
+        <div>
+          <div class="recurso-title">Legislación y Guías CBAM</div>
+          <div class="recurso-desc">Reglamentos de ejecución y delegados, valores por defecto, benchmarks y guías operativas.</div>
+        </div>
+      </a>
+
+      <a href="https://taxation-customs.ec.europa.eu/carbon-border-adjustment-mechanism/cbam-registry-and-reporting_en" target="_blank" class="recurso-item">
+        <span class="recurso-icon">🗂️</span>
+        <div>
+          <div class="recurso-title">Registro CBAM y Reporting</div>
+          <div class="recurso-desc">Acceso al Registro CBAM, módulo AMM y guías de uso para declarantes autorizados.</div>
+        </div>
+      </a>
+
+      <a href="https://taxation-customs.ec.europa.eu/carbon-border-adjustment-mechanism/cbam-information-sector_en" target="_blank" class="recurso-item">
+        <span class="recurso-icon">🏭</span>
+        <div>
+          <div class="recurso-title">Información sectorial</div>
+          <div class="recurso-desc">Webinars y guías específicas por sector: cemento, aluminio, acero, fertilizantes, electricidad e hidrógeno.</div>
+        </div>
+      </a>
+
+      <a href="https://climate.ec.europa.eu/eu-action/eu-emissions-trading-system-eu-ets_en" target="_blank" class="recurso-item">
+        <span class="recurso-icon">📊</span>
+        <div>
+          <div class="recurso-title">Sistema ETS de la UE</div>
+          <div class="recurso-desc">El sistema de comercio de emisiones europeo, cuyo precio de subasta determina el coste de los certificados CBAM.</div>
+        </div>
+      </a>
+
+    </div>
+  </div>
+</section>
+
+<!-- CTA FINAL -->
+<section class="cta-section" id="contacto">
+  <div class="container">
+    <div class="cta-box">
+      <h2>¿Listo para dominar el CBAM?</h2>
+      <p>Contacta con nosotros para más información sobre el curso, fechas de próximas ediciones o formación in-company para tu organización.</p>
+      <div class="cta-buttons">
+        <a href="mailto:info@tucurso.es" class="btn-primary">Solicitar información</a>
+        <a href="#modulos" class="btn-secondary">Ver el programa completo</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>Curso CBAM · Mecanismo de Ajuste en Frontera por Carbono</p>
+  <p>Contenido elaborado con base en fuentes oficiales: <a href="https://taxation-customs.ec.europa.eu/carbon-border-adjustment-mechanism_en" target="_blank">Comisión Europea – DG TAXUD</a> y <a href="https://www.miteco.gob.es/es/cambio-climatico/temas/cbam.html" target="_blank">MITECO – España</a></p>
+  <p style="margin-top:0.75rem; font-size:0.78rem; opacity:0.5;">Este material tiene carácter informativo y formativo. No constituye asesoramiento legal. Actualizado a marzo de 2026.</p>
+</footer>
+
+</body>
+</html>
